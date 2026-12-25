@@ -8,7 +8,6 @@ import android.provider.Settings;
 import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.TextView;
-import android.widget.Toast;
 
 public class MainActivity extends Activity {
 
@@ -18,36 +17,37 @@ public class MainActivity extends Activity {
 
         LinearLayout layout = new LinearLayout(this);
         layout.setOrientation(1);
-        layout.setPadding(35, 50, 35, 35);
+        layout.setPadding(30, 50, 30, 30);
 
         TextView title = new TextView(this);
         title.setText("BLOCK BLAST ESP");
         title.setTextSize(26);
         layout.addView(title);
 
-        TextView status = new TextView(this);
-        status.setText("Assistente de jogadas");
-        status.setTextSize(17);
-        layout.addView(status);
+        Button start = new Button(this);
+        start.setText("ATIVAR ESP");
+        layout.addView(start);
 
-        Button permission = new Button(this);
-        permission.setText("Ativar janela flutuante");
+        Button stop = new Button(this);
+        stop.setText("FECHAR ESP");
+        layout.addView(stop);
 
-        permission.setOnClickListener(v -> {
+        start.setOnClickListener(v -> {
             if (!Settings.canDrawOverlays(this)) {
-                Intent intent = new Intent(
+                Intent permission = new Intent(
                     Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                     Uri.parse("package:" + getPackageName())
                 );
-                startActivity(intent);
+                startActivity(permission);
             } else {
-                Toast.makeText(this,
-                    "Permissão autorizada!",
-                    Toast.LENGTH_SHORT).show();
+                startService(new Intent(this, OverlayService.class));
             }
         });
 
-        layout.addView(permission);
+        stop.setOnClickListener(v ->
+            stopService(new Intent(this, OverlayService.class))
+        );
+
         setContentView(layout);
     }
 }
